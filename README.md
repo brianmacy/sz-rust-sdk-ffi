@@ -20,9 +20,11 @@ exactly the parts that are safe to share:
   and regenerated manually (the C ABI is stable; see `examples/generate_bindings.rs`).
 - **`helpers`** — `str`<->C marshaling helpers (buffer ownership/free via `SzHelper_free`).
 - **`logging`** (feature `ffi`) — bindgen declarations for `libSzLogging.h`, generated from the
-  released Senzing 4.5.0 header (the nine `SzLogging_*` functions, unchanged since 4.3.0). Only
-  symbols present in the released header are declared, so linking against 4.5.0 (or 4.3/4.4)
-  works on every platform.
+  v5 header (Senzing 4.5.0's API plus the `Ex` registrations, getters, status returns and the
+  size-prefixed `SzLogRecord.session`; read that with `helpers::log_record_session`).
+- **v5 session-handle API** (in `bindings`) — `SzEnvironment_*`, `SzSession_*`, `SzEngine_*`,
+  `SzConfigManager_*` and the transitional `_V5` forms, alongside the v4 families until G2 removes
+  them. The internal `libSzPrivate.h` v5 forms are behind the off-by-default `internal` feature.
 - **`codegen`** (feature `codegen`) — a build-time helper that turns a `szerrors.json` file (shipped
   with every Senzing SDK install) into generated Rust source for an `SzErrorCategory` enum and a
   `classify(code)` function. Each consumer supplies its own `szerrors.json` path — they may
@@ -73,7 +75,16 @@ cargo run --example generate_bindings
 
 Requires an installed Senzing SDK (auto-detected via `SENZING_SDK_PATH`, `SENZING_DIR`, or the
 standard Homebrew/Linux install locations). Regenerate after upgrading to a new Senzing SDK
-version, then commit `src/bindings.rs` and `src/logging.rs` (`libSzLogging.h` only).
+version, then run `cargo fmt` and commit `src/bindings.rs`, `src/logging.rs` (`libSzLogging.h`
+only) and `src/internal.rs`. The v5 bindings were generated from a G2 build:
+
+```sh
+SENZING_SDK_PATH=~/dev/G2/dev/build/dist \
+SENZING_PRIVATE_HEADER_DIR=~/dev/G2/dev/apps/g2 \
+  cargo run --example generate_bindings && cargo fmt
+```
+
+Without `SENZING_PRIVATE_HEADER_DIR`, `src/internal.rs` is left unchanged (the run says so).
 
 ## Development
 

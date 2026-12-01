@@ -7,10 +7,17 @@
 //! ## What this crate is
 //! - [`bindings`] (feature `ffi`, default-on) — bindgen-generated `extern "C"` declarations for the
 //!   Senzing C ABI (checked in, regenerated manually via `cargo run --example generate_bindings`).
+//!   It carries both the v4 families and the v5 session-handle C API: `SzEnvironment_*` (process
+//!   tier), `SzSession_*` (one per repository), `SzEngine_*`, `SzConfigManager_*`, and the
+//!   transitional `_V5` forms in `SzConfig_`, `SzDiagnostic_` and `SzProduct_` (bound as named;
+//!   the suffix goes when the v4 families are removed).
 //! - [`helpers`] (feature `ffi`, default-on) — `str`<->C marshaling helpers (buffer ownership/free
-//!   via `SzHelper_free`).
+//!   via `SzHelper_free`) and the size-checked `SzLogRecord.session` read.
 //! - [`logging`] (feature `ffi`) — bindgen declarations for `libSzLogging.h` (SzLogging callbacks,
-//!   levels, formats, default output), as released in Senzing 4.5.0 (unchanged since 4.3.0).
+//!   levels, formats, default output). `SzLogRecord.session` (v5) is size-prefixed: read it with
+//!   [`helpers::log_record_session`], never directly.
+//! - `internal` (feature `internal`, off by default) — the v5 forms of the internal
+//!   `libSzPrivate.h`.
 //! - [`codegen`] (feature `codegen`) — a build-time helper that turns a `szerrors.json` file into
 //!   generated Rust source for an `SzErrorCategory` enum + `classify(code)` taxonomy. Each
 //!   consumer supplies its own `szerrors.json` path (they may legitimately track different Senzing
@@ -34,7 +41,9 @@
     dead_code,
     non_camel_case_types,
     non_snake_case,
-    non_upper_case_globals
+    non_upper_case_globals,
+    rustdoc::broken_intra_doc_links,
+    rustdoc::invalid_html_tags
 )]
 pub mod bindings;
 
@@ -44,9 +53,10 @@ pub mod helpers;
 /// bindgen-generated declarations for `libSzLogging.h` (feature `ffi`): callback registration,
 /// unregistration, levels, the default formatter and the default output.
 ///
-/// Generated from the Senzing 4.5.0 header, whose nine `SzLogging_*` functions are unchanged since
-/// 4.3.0. Only functions present in the released header are declared: a declaration for a symbol
-/// missing from libSz can break linking (notably on Windows). Kept in its own module because its
+/// Generated from the v5 header (G2 `bem_multi_repo_v5`), which adds the `Ex` registrations,
+/// release hooks, getters, status returns and `SzLogRecord.session` to the 4.5.0 API. A declared
+/// symbol missing from the linked libSz can break linking (notably on Windows), so this module
+/// expects a v5 libSz. Kept in its own module because its
 /// `SzLogLevel` / `SzLogFormat` / `SzLogCallback` names would clash with consumer types of the
 /// same names. Regenerated with the rest by `cargo run --example generate_bindings`.
 #[cfg(feature = "ffi")]
@@ -60,6 +70,25 @@ pub mod helpers;
     rustdoc::broken_intra_doc_links
 )]
 pub mod logging;
+
+/// bindgen-generated declarations for the v5 session-handle forms of `libSzPrivate.h` (feature
+/// `internal`, off by default): `Szinternal_*_V5`, `Szinternal_getFeatureByRef`,
+/// `Szinternal_openSessionCount` and `Szinternal_splitSettings`.
+///
+/// INTERNAL and UNSUPPORTED: `libSzPrivate.h` is not shipped in an SDK install. These exist for
+/// Senzing's own test harnesses and bindings; an SDK must not depend on them.
+#[cfg(feature = "internal")]
+// Generated code: silence the lints bindgen output trips (it's not hand-written).
+#[allow(
+    clippy::all,
+    dead_code,
+    non_camel_case_types,
+    non_snake_case,
+    non_upper_case_globals,
+    rustdoc::broken_intra_doc_links,
+    rustdoc::invalid_html_tags
+)]
+pub mod internal;
 
 #[cfg(feature = "codegen")]
 pub mod codegen;

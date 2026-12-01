@@ -31,6 +31,9 @@ default = ["ffi"]
 # on macOS/Linux, so a codegen-only consumer that accidentally also compiled `ffi`/`helpers` would
 # fail to link with an unresolved external, even though nothing in its own code calls it.
 ffi = []
+# The v5 session-handle forms of the INTERNAL libSzPrivate.h (`internal` module). Off by default:
+# for Senzing's own harnesses and bindings only, never an SDK's public surface.
+internal = ["ffi"]
 codegen = ["dep:serde_json"]
 
 [dev-dependencies]

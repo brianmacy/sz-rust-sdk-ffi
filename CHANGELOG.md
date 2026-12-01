@@ -4,6 +4,24 @@ All notable changes to this crate are documented here.
 
 ## [Unreleased]
 
+v5 session-handle C API (G2 `bem_multi_repo_v5`), bound as named (Ruling R73: the transitional
+`_V5` suffixes stay until the v4 families are removed, in G2 and here together):
+- `bindings` adds `libSzEnvironment.h` (`SzEnvironment_*`, the process tier), `libSzSession.h`
+  (`SzSession_*`, `SzSessionHandle`), `libSzEngine.h` (`SzEngine_*`, `SzExportHandle`),
+  `libSzConfigManager.h` (`SzConfigManager_*`) and the `_V5` forms in `libSzConfig.h`,
+  `libSzDiagnostic.h` and `libSzProduct.h`. The v4 declarations are unchanged and stay while G2
+  exports them. Regenerating also picked up `Sz_setBundleArchive*` and
+  `SzDiagnostic_getFeatureByRef`.
+- `logging` is regenerated from the v5 header: `SzLogging_registerCallbackEx`,
+  `_setDefaultCallbackEx`, the getters, the `int` status returns, and `SzLogRecord` with its
+  appended `session` field. `helpers::log_record_session` reads that field only when the record's
+  `size` covers it (Ruling R14), so a record from an older libSz is never over-read.
+- New `internal` feature (off by default): the v5 forms of the internal `libSzPrivate.h`
+  (`Szinternal_*_V5`, `Szinternal_getFeatureByRef`, `Szinternal_openSessionCount`,
+  `Szinternal_splitSettings`), generated when `SENZING_PRIVATE_HEADER_DIR` names a G2
+  `dev/apps/g2` (the header is not shipped in an SDK install).
+- Breaking for consumers of the logging module: these declarations need a v5 libSz.
+
 Added the `logging` module (feature `ffi`): bindgen declarations for `libSzLogging.h` as released
 in Senzing 4.5.0 (`SzLogging_registerCallback`, `_registerCallbackWithFormat`,
 `_registerThreadLocalCallback`, `_setDefaultCallback`, `_unregisterCallback`, `_setLogLevel`,
