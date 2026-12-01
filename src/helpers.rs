@@ -60,11 +60,16 @@ pub unsafe fn c_str_to_string(ptr: *mut c_char) -> String {
 /// is read only when `size` covers it (C: `SZ_LOG_RECORD_HAS_SESSION`). Reads go through the raw
 /// pointer, never a `&SzLogRecord`, because a shorter record is not a whole `SzLogRecord`.
 ///
+/// A null `record` returns `None`.
+///
 /// # Safety
-/// `record` must point to a live record whose first `record.size` bytes are readable (as handed
-/// to a logging callback). The returned `CStr` borrows native memory that is valid only for the
+/// `record` must be null or point to a live record whose first `record.size` bytes are readable
+/// (as handed to a logging callback). The returned `CStr` borrows native memory that is valid only for the
 /// duration of that callback: the caller picks `'a` and must not let it outlive the call.
 pub unsafe fn log_record_session<'a>(record: *const SzLogRecord) -> Option<&'a CStr> {
+    if record.is_null() {
+        return None;
+    }
     let end = std::mem::offset_of!(SzLogRecord, session) + std::mem::size_of::<*const c_char>();
     let size = unsafe { std::ptr::addr_of!((*record).size).read() };
     if size < end {
@@ -109,6 +114,11 @@ mod tests {
         let short = std::mem::offset_of!(SzLogRecord, session);
         let rec = record_of_size(short, name.as_ptr());
         assert_eq!(unsafe { log_record_session(&rec) }, None);
+    }
+
+    #[test]
+    fn log_record_session_null_record_is_none() {
+        assert_eq!(unsafe { log_record_session(std::ptr::null()) }, None);
     }
 
     #[test]

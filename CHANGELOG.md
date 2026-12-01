@@ -15,12 +15,15 @@ v5 session-handle C API (G2 `bem_multi_repo_v5`), bound as named (Ruling R73: th
 - `logging` is regenerated from the v5 header: `SzLogging_registerCallbackEx`,
   `_setDefaultCallbackEx`, the getters, the `int` status returns, and `SzLogRecord` with its
   appended `session` field. `helpers::log_record_session` reads that field only when the record's
-  `size` covers it (Ruling R14), so a record from an older libSz is never over-read.
+  `size` covers it (Ruling R14), so a record from an older libSz is never over-read. A null
+  record returns `None`.
 - New `internal` feature (off by default): the v5 forms of the internal `libSzPrivate.h`
   (`Szinternal_*_V5`, `Szinternal_getFeatureByRef`, `Szinternal_openSessionCount`,
   `Szinternal_splitSettings`), generated when `SENZING_PRIVATE_HEADER_DIR` names a G2
   `dev/apps/g2` (the header is not shipped in an SDK install).
-- Breaking for consumers of the logging module: these declarations need a v5 libSz.
+- Breaking for consumers of the logging module: these declarations need a v5 libSz. The generated
+  header line and the generator docs now say the logging bindings come from the header of the libSz
+  the SDK links (v5), not from a released 4.x header.
 
 Added the `logging` module (feature `ffi`): bindgen declarations for `libSzLogging.h` as released
 in Senzing 4.5.0 (`SzLogging_registerCallback`, `_registerCallbackWithFormat`,
