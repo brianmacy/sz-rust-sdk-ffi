@@ -6,7 +6,7 @@
 //! These are intentionally raw (no error-type wrapping) so each consumer can layer its own error
 //! conversion on top without this crate depending on either consumer's error type.
 
-use crate::bindings::SzHelper_free;
+use crate::bindings::{SzError_getCategories, SzError_getCategory, SzHelper_free};
 use crate::logging::SzLogRecord;
 use std::ffi::{CStr, CString, NulError, c_char, c_void};
 
@@ -51,6 +51,34 @@ pub unsafe fn c_str_to_string(ptr: *mut c_char) -> String {
     let s = unsafe { c_str_to_string_borrowed(ptr) };
     unsafe { sz_free(ptr) };
     s
+}
+
+/// The error category libSz names for `error_code` (`SzError_getCategory`): the exception class an SDK
+/// raises, such as `"SzRetryableError"`, or `"SzError"` for a code this libSz does not know.
+/// Consumers map errors by this name, so they carry no copy of the code table.
+pub fn error_category(error_code: i64) -> &'static str {
+    // SAFETY: SzError_getCategory is pure and thread-safe and returns a static NUL-terminated
+    // string with process lifetime (libSzError.h); it needs no environment.
+    unsafe { static_c_str(SzError_getCategory(error_code)) }
+}
+
+/// Every category libSz names and its parent (`SzError_getCategories`), as JSON:
+/// `{"categories":[{"name":"SzError","parent":null},{"name":"SzRetryableError","parent":"SzError"},...]}`,
+/// root first. A consumer that does not know a category walks up its `parent` chain to one it does.
+pub fn error_categories_json() -> &'static str {
+    // SAFETY: as in `error_category`.
+    unsafe { static_c_str(SzError_getCategories()) }
+}
+
+/// A static C string of libSz as `&'static str` ("" when null or not UTF-8, which libSz never returns).
+///
+/// # Safety
+/// `ptr` must be null or a NUL-terminated string that lives for the rest of the process.
+unsafe fn static_c_str(ptr: *const c_char) -> &'static str {
+    if ptr.is_null() {
+        return "";
+    }
+    unsafe { CStr::from_ptr(ptr) }.to_str().unwrap_or("")
 }
 
 /// The session a log record was logged for (v5), or `None` for a process-level line.

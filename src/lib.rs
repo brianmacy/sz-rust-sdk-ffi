@@ -6,33 +6,28 @@
 //!
 //! ## What this crate is
 //! - [`bindings`] (feature `ffi`, default-on) — bindgen-generated `extern "C"` declarations for the
-//!   Senzing C ABI (checked in, regenerated manually via `cargo run --example generate_bindings`).
-//!   It carries both the v4 families and the v5 session-handle C API: `SzEnvironment_*` (process
-//!   tier), `SzSession_*` (one per repository), `SzEngine_*`, `SzConfigManager_*`, and the
-//!   transitional `_V5` forms in `SzConfig_`, `SzDiagnostic_` and `SzProduct_` (bound as named;
-//!   the suffix goes when the v4 families are removed).
+//!   Senzing v5 C API (checked in, regenerated manually via `cargo run --example generate_bindings`):
+//!   `SzEnvironment_*` (process tier), `SzSession_*` (one per repository), `SzEngine_*`,
+//!   `SzConfigManager_*`, `SzConfig_*`, `SzDiagnostic_*`, `SzProduct_*` and the error-category API
+//!   `SzError_getCategories` / `SzError_getCategory`. The v4 C API is gone (G2 deleted it).
 //! - [`helpers`] (feature `ffi`, default-on) — `str`<->C marshaling helpers (buffer ownership/free
-//!   via `SzHelper_free`) and the size-checked `SzLogRecord.session` read.
+//!   via `SzHelper_free`), the size-checked `SzLogRecord.session` read, and the error-category
+//!   reads ([`helpers::error_category`], [`helpers::error_categories_json`]).
 //! - [`logging`] (feature `ffi`) — bindgen declarations for `libSzLogging.h` (SzLogging callbacks,
 //!   levels, formats, default output). `SzLogRecord.session` (v5) is size-prefixed: read it with
 //!   [`helpers::log_record_session`], never directly.
 //! - `internal` (feature `internal`, off by default) — the v5 forms of the internal
 //!   `libSzPrivate.h`.
-//! - [`codegen`] (feature `codegen`) — a build-time helper that turns a `szerrors.json` file into
-//!   generated Rust source for an `SzErrorCategory` enum + `classify(code)` taxonomy. Each
-//!   consumer supplies its own `szerrors.json` path (they may legitimately track different Senzing
-//!   versions) and compiles its own copy of the generated enum — only the *generation logic* is
-//!   shared, not a single runtime type.
 //!
-//! A build-dependency consumer that only needs `codegen` (a build.rs generating the error
-//! taxonomy) should depend with `default-features = false, features = ["codegen"]` to avoid
-//! compiling `ffi` at all -- see the `ffi` feature's doc comment in `Cargo.toml` for why this
-//! matters on Windows.
+//! Errors are classified at RUNTIME by the linked libSz: `SzError_getCategory(code)` names the
+//! category (the exception class) and `SzError_getCategories()` its parent tree. No consumer
+//! carries a copy of the code table or of `szerrors.json`, so a new error code or category needs no
+//! consumer release.
 //!
 //! ## What this crate is NOT
 //! It does not define a public error/exception type. Consumers keep their own error model
-//! (`senzing-sys::SzError` in G2, `sz_rust_sdk::error::SzError` in the Rust SDK) and build it on
-//! top of the classification this crate's codegen produces.
+//! (`senzing-sys::SzError` in G2, `sz_rust_sdk::error::SzError` in the Rust SDK) and map libSz's
+//! category names onto it.
 
 #[cfg(feature = "ffi")]
 // Generated code: silence the lints bindgen output trips (it's not hand-written).
@@ -71,9 +66,8 @@ pub mod helpers;
 )]
 pub mod logging;
 
-/// bindgen-generated declarations for the v5 session-handle forms of `libSzPrivate.h` (feature
-/// `internal`, off by default): `Szinternal_*_V5`, `Szinternal_getFeatureByRef`,
-/// `Szinternal_openSessionCount` and `Szinternal_splitSettings`.
+/// bindgen-generated declarations for the session-handle functions of `libSzPrivate.h` (feature
+/// `internal`, off by default), plus `Szinternal_openSessionCount` and `Szinternal_splitSettings`.
 ///
 /// INTERNAL and UNSUPPORTED: `libSzPrivate.h` is not shipped in an SDK install. These exist for
 /// Senzing's own test harnesses and bindings; an SDK must not depend on them.
@@ -89,6 +83,3 @@ pub mod logging;
     rustdoc::invalid_html_tags
 )]
 pub mod internal;
-
-#[cfg(feature = "codegen")]
-pub mod codegen;
