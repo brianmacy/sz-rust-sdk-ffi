@@ -4,6 +4,43 @@ All notable changes to this crate are documented here.
 
 ## [Unreleased]
 
+The v4 C API is gone and the v5 names are final (G2 Task 16d, Rulings R95/R96):
+- `bindings` is regenerated from the v5 headers only: the v4 `libSz.h` and `libSzConfigMgr.h`
+  families, the no-handle `SzConfig_`/`SzDiagnostic_`/`SzProduct_` forms, `Sz_setBundleArchive*`,
+  `SzDiagnostic_getFeatureByRef`, the `_helper` wrappers and their result structs are removed. The
+  `_V5` suffixes are dropped: `SzConfig_create`, `SzDiagnostic_getRepositoryInfo`,
+  `SzProduct_getVersion` etc. now name the session-handle / result-struct forms.
+- `internal` binds the session-handle `Szinternal_*` functions under their plain names.
+- New: `SzError_getCategories` / `SzError_getCategory` (`libSzError.h`) and the safe reads
+  `helpers::error_category(code)` and `helpers::error_categories_json()`. Consumers map errors by
+  the category name libSz returns, walking `parent` up for a category they do not know.
+- Removed: the `codegen` feature and module (`generate_error_taxonomy`, the generated `CODES` table
+  and `SzErrorCategory` enum) and the `serde_json` dependency. Nothing in G2's in-tree layer or
+  sz-rust-sdk needs a code table any more. sz-kotlin-sdk's `native/build.rs` still calls it at its
+  current pin and moves to the category API when it next bumps this crate.
+- Breaking: every consumer needs a v5 libSz built at or after G2 Task 16d.
+
+v5 session-handle C API (G2 `bem_multi_repo_v5`), bound as named (Ruling R73: the transitional
+`_V5` suffixes stay until the v4 families are removed, in G2 and here together):
+- `bindings` adds `libSzEnvironment.h` (`SzEnvironment_*`, the process tier), `libSzSession.h`
+  (`SzSession_*`, `SzSessionHandle`), `libSzEngine.h` (`SzEngine_*`, `SzExportHandle`),
+  `libSzConfigManager.h` (`SzConfigManager_*`) and the `_V5` forms in `libSzConfig.h`,
+  `libSzDiagnostic.h` and `libSzProduct.h`. The v4 declarations are unchanged and stay while G2
+  exports them. Regenerating also picked up `Sz_setBundleArchive*` and
+  `SzDiagnostic_getFeatureByRef`.
+- `logging` is regenerated from the v5 header: `SzLogging_registerCallbackEx`,
+  `_setDefaultCallbackEx`, the getters, the `int` status returns, and `SzLogRecord` with its
+  appended `session` field. `helpers::log_record_session` reads that field only when the record's
+  `size` covers it (Ruling R14), so a record from an older libSz is never over-read. A null
+  record returns `None`.
+- New `internal` feature (off by default): the v5 forms of the internal `libSzPrivate.h`
+  (`Szinternal_*_V5`, `Szinternal_getFeatureByRef`, `Szinternal_openSessionCount`,
+  `Szinternal_splitSettings`), generated when `SENZING_PRIVATE_HEADER_DIR` names a G2
+  `dev/apps/g2` (the header is not shipped in an SDK install).
+- Breaking for consumers of the logging module: these declarations need a v5 libSz. The generated
+  header line and the generator docs now say the logging bindings come from the header of the libSz
+  the SDK links (v5), not from a released 4.x header.
+
 Added the `logging` module (feature `ffi`): bindgen declarations for `libSzLogging.h` as released
 in Senzing 4.5.0 (`SzLogging_registerCallback`, `_registerCallbackWithFormat`,
 `_registerThreadLocalCallback`, `_setDefaultCallback`, `_unregisterCallback`, `_setLogLevel`,
