@@ -12,11 +12,10 @@ unsafe extern "C" {
     pub fn SzEnvironment_setBundleArchiveFromMemory(bytes: *const libc::c_void, len: usize) -> i64;
 }
 unsafe extern "C" {
-    #[doc = " @brief Initialize the environment: the process-wide runtime tier. Once per process: a second init while it is\n        initialized is an error (SENZ9831). After SzEnvironment_destroy it may be initialized again, with the same\n        runtime settings (the runtime settings are fixed for the life of the process, SENZ9814).\n @param instanceName a name for this process in logs\n @param runtimeSettings the RUNTIME groups of the settings (PIPELINE, ...). A session group (SQL, ER, ...) here is\n        an error naming it (SENZ9810).\n @param verbose non-zero to log the setup at INFO\n @return 0, or a negative code"]
+    #[doc = " @brief Initialize the environment: the process-wide runtime tier. Once per process: a second init while it is\n        initialized is an error (SENZ9831). After SzEnvironment_destroy it may be initialized again, with the same\n        runtime settings (the runtime settings are fixed for the life of the process, SENZ9814).\n @param instanceName a name for this process in logs\n @param runtimeSettings the RUNTIME groups of the settings (PIPELINE, ...). A session group (SQL, ER, ...) here is\n        an error naming it (SENZ9810).\n @return 0, or a negative code"]
     pub fn SzEnvironment_init(
         instanceName: *const libc::c_char,
         runtimeSettings: *const libc::c_char,
-        verbose: i64,
     ) -> i64;
 }
 unsafe extern "C" {
