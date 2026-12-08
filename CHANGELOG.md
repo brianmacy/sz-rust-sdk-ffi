@@ -4,6 +4,10 @@ All notable changes to this crate are documented here.
 
 ## [Unreleased]
 
+- Breaking: `SzEnvironment_init(instanceName, runtimeSettings)` has no `verbose` parameter (G2
+  GDEV-5157: V5 logging is decided by SzLogging alone; raise the level with `SzLogging_setLogLevel`).
+  Needs a libSz built at or after GDEV-5157.
+
 The v4 C API is gone and the v5 names are final (G2 Task 16d, Rulings R95/R96):
 - `bindings` is regenerated from the v5 headers only: the v4 `libSz.h` and `libSzConfigMgr.h`
   families, the no-handle `SzConfig_`/`SzDiagnostic_`/`SzProduct_` forms, `Sz_setBundleArchive*`,
