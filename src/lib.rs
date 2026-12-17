@@ -10,7 +10,7 @@
 //! - [`helpers`] (feature `ffi`, default-on) — `str`<->C marshaling helpers (buffer ownership/free
 //!   via `SzHelper_free`).
 //! - [`logging`] (feature `ffi`) — bindgen declarations for `libSzLogging.h` (SzLogging callbacks,
-//!   levels, formats, default output), as released in Senzing 4.5.0 (unchanged since 4.3.0).
+//!   levels, formats, default output), as in Senzing 4.5.1.
 //! - [`codegen`] (feature `codegen`) — a build-time helper that turns a `szerrors.json` file into
 //!   generated Rust source for an `SzErrorCategory` enum + `classify(code)` taxonomy. Each
 //!   consumer supplies its own `szerrors.json` path (they may legitimately track different Senzing
@@ -44,9 +44,9 @@ pub mod helpers;
 /// bindgen-generated declarations for `libSzLogging.h` (feature `ffi`): callback registration,
 /// unregistration, levels, the default formatter and the default output.
 ///
-/// Generated from the Senzing 4.5.0 header, whose nine `SzLogging_*` functions are unchanged since
-/// 4.3.0. Only functions present in the released header are declared: a declaration for a symbol
-/// missing from libSz can break linking (notably on Windows). Kept in its own module because its
+/// Generated from the Senzing 4.5.1 header (sixteen `SzLogging_*` functions, including the Ex
+/// registrations with a release hook and the getters). Requires Senzing 4.5.1 or later: a
+/// declaration for a symbol missing from libSz can break linking (notably on Windows). Kept in its own module because its
 /// `SzLogLevel` / `SzLogFormat` / `SzLogCallback` names would clash with consumer types of the
 /// same names. Regenerated with the rest by `cargo run --example generate_bindings`.
 #[cfg(feature = "ffi")]

@@ -4,6 +4,15 @@ All notable changes to this crate are documented here.
 
 ## [Unreleased]
 
+`logging` regenerated from the Senzing **4.5.1** `libSzLogging.h`. It adds
+`SzLogging_registerCallbackEx` / `_setDefaultCallbackEx` (`SzLogCallbackEx` receives a
+`SzLogRecord`; `SzLogRelease` is called exactly once per accepted registration),
+`_setCallbackLevel`, `_getCallbackLevel`, `_getDefaultLogLevel`, `_getDefaultFormatter`,
+`_getDefaultOutput`, the `SzLogScope` and `SZ_LOG_OUTPUT_CALLBACK` / `_FILE_APPEND` constants, and
+`int` status returns on `_unregisterCallback`, `_setLogLevel`, `_setDefaultFormatter` and
+`_setDefaultOutput` (0 ok, -1 bad argument, -2 output not opened, -3 exit in progress). Consumers now
+need Senzing 4.5.1 or later. `src/bindings.rs` is unchanged.
+
 Added the `logging` module (feature `ffi`): bindgen declarations for `libSzLogging.h` as released
 in Senzing 4.5.0 (`SzLogging_registerCallback`, `_registerCallbackWithFormat`,
 `_registerThreadLocalCallback`, `_setDefaultCallback`, `_unregisterCallback`, `_setLogLevel`,
