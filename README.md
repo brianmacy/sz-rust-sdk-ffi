@@ -20,9 +20,10 @@ exactly the parts that are safe to share:
   and regenerated manually (the C ABI is stable; see `examples/generate_bindings.rs`).
 - **`helpers`** — `str`<->C marshaling helpers (buffer ownership/free via `SzHelper_free`).
 - **`logging`** (feature `ffi`) — bindgen declarations for `libSzLogging.h`, generated from the
-  released Senzing 4.5.0 header (the nine `SzLogging_*` functions, unchanged since 4.3.0). Only
-  symbols present in the released header are declared, so linking against 4.5.0 (or 4.3/4.4)
-  works on every platform.
+  Senzing 4.5.1 header: the sixteen `SzLogging_*` functions (the Ex registrations with a release
+  hook, `setCallbackLevel`, the getters, int status returns, `FILE_APPEND`) and `SzLogRecord`.
+  Requires Senzing 4.5.1 or later at link time (a declaration missing from libSz can break linking,
+  notably on Windows).
 - **`codegen`** (feature `codegen`) — a build-time helper that turns a `szerrors.json` file (shipped
   with every Senzing SDK install) into generated Rust source for an `SzErrorCategory` enum and a
   `classify(code)` function. Each consumer supplies its own `szerrors.json` path — they may
