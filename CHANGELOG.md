@@ -4,6 +4,8 @@ All notable changes to this crate are documented here.
 
 ## [Unreleased]
 
+Security: lock-only bump to `serde_json` 1.0.157 (RUSTSEC-2026-0649, -0650, -0659).
+
 Added the `logging` module (feature `ffi`): bindgen declarations for `libSzLogging.h` as released
 in Senzing 4.5.0 (`SzLogging_registerCallback`, `_registerCallbackWithFormat`,
 `_registerThreadLocalCallback`, `_setDefaultCallback`, `_unregisterCallback`, `_setLogLevel`,
