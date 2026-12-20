@@ -59,7 +59,7 @@ mod tests {
     // These tests deliberately exercise only the non-freeing paths (`str_to_c_string`,
     // `c_str_to_string_borrowed`) — this crate has no build.rs linking a real libSz, so a call
     // reaching `sz_free`/`SzHelper_free` would fail to link the test binary. `sz_free`/
-    // `c_str_to_string` are exercised by consumers that DO link libSz (senzing-sys, sz-rust-sdk).
+    // `c_str_to_string` are exercised by consumers that DO link libSz (such as sz-rust-sdk).
 
     #[test]
     fn str_to_c_string_round_trips_ascii() {

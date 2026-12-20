@@ -5,14 +5,13 @@ Guidance for Claude Code (or any agent) working in this repository.
 ## What this crate is
 
 `sz-rust-sdk-ffi` is a **narrow, low-level** shared building block — bindgen C-ABI declarations,
-`str`<->C marshaling helpers, and a `szerrors.json`-driven error-taxonomy codegen helper. It has
-exactly two consumers: [`sz-rust-sdk`](https://github.com/brianmacy/sz-rust-sdk) and Senzing's
-in-tree Rust binding layer (`senzing-sys` in the `G2` product repo). See `README.md` for the "why."
+`str`<->C marshaling helpers, and a `szerrors.json`-driven error-taxonomy codegen helper. Its public
+consumer is [`sz-rust-sdk`](https://github.com/brianmacy/sz-rust-sdk). See `README.md` for the "why."
 
 ## Non-goals — do not add these here
 
 - **No public error/exception type.** Each consumer keeps its own error model
-  (`sz_rust_sdk::error::SzError`, `senzing_sys::error::SzError`) built on top of this crate's
+  (for example `sz_rust_sdk::error::SzError`) built on top of this crate's
   `codegen::classify()` output. Do not try to unify those types into this crate — they intentionally
   have different shapes (one is a rich ~15-variant hierarchy, the other a flat struct) and unifying
   them would be a breaking API change for `sz-rust-sdk`'s existing users.

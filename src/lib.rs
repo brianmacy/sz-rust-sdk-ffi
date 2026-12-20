@@ -1,8 +1,8 @@
 //! `sz-rust-sdk-ffi` — Senzing low-level FFI/marshaling core.
 //!
-//! Shared by [`sz-rust-sdk`](https://github.com/brianmacy/sz-rust-sdk) and Senzing's in-tree Rust
-//! binding layer (`senzing-sys` in the `G2` repo), so the raw C-ABI bindings and marshaling
-//! helpers have exactly one source instead of two independently-drifting vendored copies.
+//! Used by [`sz-rust-sdk`](https://github.com/brianmacy/sz-rust-sdk) and any other Rust binding to
+//! the Senzing C ABI, so the raw C-ABI bindings and marshaling helpers have exactly one source
+//! instead of independently-drifting vendored copies.
 //!
 //! ## What this crate is
 //! - [`bindings`] (feature `ffi`, default-on) — bindgen-generated `extern "C"` declarations for the
@@ -24,7 +24,7 @@
 //!
 //! ## What this crate is NOT
 //! It does not define a public error/exception type. Consumers keep their own error model
-//! (`senzing-sys::SzError` in G2, `sz_rust_sdk::error::SzError` in the Rust SDK) and build it on
+//! (for example `sz_rust_sdk::error::SzError`) and build it on
 //! top of the classification this crate's codegen produces.
 
 #[cfg(feature = "ffi")]
