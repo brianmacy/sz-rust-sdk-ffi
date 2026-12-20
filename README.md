@@ -6,15 +6,14 @@
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 Senzing low-level FFI/marshaling core: C-ABI bindgen bindings + `str`<->C marshaling helpers +
-error-taxonomy codegen, shared by [`sz-rust-sdk`](https://github.com/brianmacy/sz-rust-sdk) and
-Senzing's in-tree Rust binding layer (`senzing-sys` in the `G2` product repo).
+error-taxonomy codegen, for Rust bindings to the Senzing C ABI such as
+[`sz-rust-sdk`](https://github.com/brianmacy/sz-rust-sdk).
 
 ## Why this crate exists
 
-Both consumers need to call the same Senzing C ABI and classify the same Senzing error codes.
-Before this crate existed, each vendored its own copy of the bindgen output and its own
-hand-rolled error-code classification, and the two copies silently drifted. This crate factors out
-exactly the parts that are safe to share:
+Every Rust binding to the Senzing C ABI needs the same declarations and the same classification
+of Senzing error codes. Vendored copies of the bindgen output and hand-rolled error-code tables
+silently drift apart. This crate factors out exactly the parts that are safe to share:
 
 - **`bindings`** — bindgen-generated `extern "C"` declarations for the Senzing C ABI, checked in
   and regenerated manually (the C ABI is stable; see `examples/generate_bindings.rs`).
@@ -91,8 +90,6 @@ cargo vet            # supply-chain review status (dev-dependency: cargo install
 ## Consumers
 
 - [`sz-rust-sdk`](https://github.com/brianmacy/sz-rust-sdk) — the standalone Rust SDK.
-- `senzing-sys` in [`G2`](https://github.com/Senzing/G2) (`dev/apps/g2/rust/senzing-sys`) — Senzing's
-  in-tree Rust binding layer (JNI, PyO3, C#).
 
 ## License
 
