@@ -58,7 +58,7 @@ unsafe extern "C" {
     ) -> i64;
 }
 unsafe extern "C" {
-    #[doc = " @brief Close the session: refuse new calls, drain the calls in flight (bounded by\n PIPELINE.SESSION_CLOSE_TIMEOUT_MS), then free its processors, exports and connections.\n @return 0; SENZ9833 when a call was still in flight at the timeout (the session stays faulted, keeping its slot:\n         close it again); SENZ9820 from inside a call on the session; SENZ9818 for a closed handle"]
+    #[doc = " @brief Close the session: refuse new calls, drain the calls in flight (bounded by\n PIPELINE.SESSION_CLOSE_TIMEOUT_MS), then free its processors, exports and connections.\n @return 0; SENZ9833 when a call was still in flight at the timeout (the session stays faulted, keeping its slot:\n         close it again); SENZ9820 from inside a call on the session; SENZ9818 for a closed handle, or when another\n         close of the session (another thread's, or the environment destroy's) was still running at the timeout:\n         that close completes the session, or reports SENZ9833 (or SENZ9832) to its own caller"]
     pub fn SzSession_close(session: SzSessionHandle) -> i64;
 }
 unsafe extern "C" {
@@ -66,11 +66,11 @@ unsafe extern "C" {
     pub fn SzSession_reinit(session: SzSessionHandle, configID: i64) -> i64;
 }
 unsafe extern "C" {
-    #[doc = " @brief The config the session runs, in @p configID. @return 0, or a negative code"]
+    #[doc = " @brief The config the session runs, in @p configID: the one its open resolved, or the one its last reinit switched\n        to. Builds the session's engine if it is not built yet (the SDKs prime the engine through it). @return 0;\n        SENZ9836 for a session that runs no config (opened on a repository with none, not reinitialized since); or\n        another negative code"]
     pub fn SzSession_getActiveConfigID(session: SzSessionHandle, configID: *mut i64) -> i64;
 }
 unsafe extern "C" {
-    #[doc = " @brief Reset the session's workload statistics (SzEngine_getStats). @return 0, or a negative code"]
+    #[doc = " @brief Reset the session's workload statistics (SzEngine_getStats). Builds no engine. @return 0, or a negative\n        code"]
     pub fn SzSession_resetStats(session: SzSessionHandle) -> i64;
 }
 unsafe extern "C" {
@@ -134,6 +134,16 @@ unsafe extern "C" {
         session: SzSessionHandle,
         dataSourceCode: *const libc::c_char,
         recordID: *const libc::c_char,
+        flags: i64,
+    ) -> SzStringResult;
+}
+unsafe extern "C" {
+    #[doc = " As SzEngine_deleteRecord, unless @p sourceSysVersion is older than the record's SOURCE_SYS_VERSION: then the call\nsucceeds, deletes nothing and reports no affected entity. Equal or newer deletes, as does any version when the\nrecord has none. 4294967295 always deletes. A negative or larger value is an error."]
+    pub fn SzEngine_deleteRecordWithVersion(
+        session: SzSessionHandle,
+        dataSourceCode: *const libc::c_char,
+        recordID: *const libc::c_char,
+        sourceSysVersion: i64,
         flags: i64,
     ) -> SzStringResult;
 }
@@ -412,7 +422,7 @@ unsafe extern "C" {
     ) -> SzStringResult;
 }
 unsafe extern "C" {
-    #[doc = " The repository's datastore info, including its \"repositoryId\" (what SzDiagnostic_purgeRepository expects)."]
+    #[doc = " The repository's datastore info, including its \"repositoryId\" (what SzDiagnostic_purgeRepository expects) and its\n  \"tenantUuid\" (the same ID as lowercase UUID text: the session setting STORE.TENANT_UUID, when it set the ID)."]
     pub fn SzDiagnostic_getRepositoryInfo(session: SzSessionHandle) -> SzStringResult;
 }
 unsafe extern "C" {
@@ -420,7 +430,7 @@ unsafe extern "C" {
     pub fn SzDiagnostic_getFeature(session: SzSessionHandle, featureID: i64) -> SzStringResult;
 }
 unsafe extern "C" {
-    #[doc = " @brief Delete every entity, record and redo message of the session's repository. Other calls on the session wait\n        for it; calls on other sessions do not.\n @param expectedRepositoryId the ID of the repository the caller means to purge (SzDiagnostic_getRepositoryInfo\n        \"repositoryId\"). Another ID is refused before anything is deleted (SENZ9825), and the session is unaffected.\n @return 0, or a negative code"]
+    #[doc = " @brief Delete every entity, record and redo message of the session's repository. Other calls on the session wait\n        for it; calls on other sessions do not. Only this session's caches are reset: another session (or process)\n        open on the same repository keeps its stale caches (sys codes, sequence blocks, licence counts), so purge\n        with no other session or process on the repository.\n @param expectedRepositoryId the ID of the repository the caller means to purge (SzDiagnostic_getRepositoryInfo\n        \"repositoryId\"). Another ID is refused before anything is deleted (SENZ9825), and the session is unaffected.\n @return 0, or a negative code"]
     pub fn SzDiagnostic_purgeRepository(
         session: SzSessionHandle,
         expectedRepositoryId: *const libc::c_char,
@@ -444,7 +454,7 @@ unsafe extern "C" {
     ) -> SzStringResult;
 }
 unsafe extern "C" {
-    #[doc = " {\"categories\":[{\"name\":\"SzError\",\"parent\":null},{\"name\":\"SzRetryableError\",\"parent\":\"SzError\"},...]}: every\n  category an error code of this libSz has, with every parent on its chain, root first."]
+    #[doc = " {\"categories\":[{\"name\":\"SzError\",\"parent\":null},{\"name\":\"SzRetryableError\",\"parent\":\"SzError\"},...]}: every\n  category an error code of this libSz has, with every parent on its chain, root first.\n\n  Format contract (SDKs parse it with a pattern, not a JSON library): compact JSON with no whitespace; each entry is\n  exactly {\"name\":\"<name>\",\"parent\":\"<name>\"} or {\"name\":\"SzError\",\"parent\":null}, keys in that order; names are\n  [A-Za-z]+ and end in \"Error\"; a parent is listed before its children. Any change to this shape is a breaking\n  change for the C# (SzErrorCategories.cs) and C++ (sz-cpp-sdk SzExceptionMapper.cpp) parsers, and\n  test_SzErrorCategories checks it."]
     pub fn SzError_getCategories() -> *const libc::c_char;
 }
 unsafe extern "C" {
