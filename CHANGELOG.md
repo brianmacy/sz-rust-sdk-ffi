@@ -4,6 +4,8 @@ All notable changes to this crate are documented here.
 
 ## [Unreleased]
 
+- New: `SzEngine_deleteRecordWithVersion(session, dataSourceCode, recordID, sourceSysVersion, flags)` (G2 GDEV-5076).
+  Needs a libSz built at or after GDEV-5076.
 - Breaking: `SzEnvironment_init(instanceName, runtimeSettings)` has no `verbose` parameter (G2
   GDEV-5157: V5 logging is decided by SzLogging alone; raise the level with `SzLogging_setLogLevel`).
   Needs a libSz built at or after GDEV-5157.
